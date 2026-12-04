@@ -20,7 +20,7 @@ Streamable HTTP
   Python client → Lisp server   (FastMCP Client URL)
 ```
 
-Dual-era: modern `2026-07-28` (`server/discover`) and legacy `2025-11-25` (`initialize`). A pass is a working catalog (`echo` / `need-input` / `memo://hi` / `greet`) **and** `echo` inputSchema rejection (`{}` / `{msg:1}` → JSON-RPC `-32602`), not a forced era. `need-input` is the `input_required` / elicitation round-trip.
+Dual-era: modern `2026-07-28` (`server/discover`) and legacy `2025-11-25` (`initialize`). A pass is a working catalog (`echo` / `need-input` / `memo://hi` / `greet`) **and** `echo` inputSchema rejection (`{}` / `{msg:["pong"]}` → JSON-RPC `-32602`), not a forced era. `need-input` is the `input_required` / elicitation round-trip.
 
 ## Run
 
