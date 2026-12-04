@@ -106,7 +106,9 @@
 
 (defun probe-invalid-echo (client)
   "Call echo with missing `msg` and wrong-type `msg`. Return plist of RPC codes.
-   Spec: inputSchema failure is JSON-RPC -32602 (invalid params)."
+   Spec: inputSchema failure is JSON-RPC -32602 (invalid params).
+   The wrong type is an array: mcp-protocol (0.3.1+) repairs a number given
+   for a string property (1 -> \"1\"), so `{msg: 1}` is accepted on purpose."
   (flet ((code (args)
            (handler-case
                (let ((result (mcp-protocol:call-tool client "echo" args)))
@@ -116,7 +118,7 @@
              (mcp-protocol:mcp-error (c)
                (mcp-protocol:mcp-error-code c)))))
     (list :missing (code (mcp-protocol:json-object))
-          :wrong-type (code (mcp-protocol:json-object "msg" 1)))))
+          :wrong-type (code (mcp-protocol:json-object "msg" (vector "pong"))))))
 
 (defun input-validation-ok-p (report)
   (and (%input-rejected-p (getf report :invalid-missing))
