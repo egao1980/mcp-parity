@@ -41,7 +41,7 @@ async def probe_invalid_echo(client: Any) -> dict[str, int | str | None]:
 
     return {
         "invalidMissing": await one({}),
-        "invalidType": await one({"msg": 1}),
+        "invalidType": await one({"msg": ["pong"]}),
     }
 
 

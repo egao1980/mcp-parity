@@ -20,6 +20,6 @@ export async function probeInvalidEcho(client) {
   }
   return {
     invalidMissing: await one({}),
-    invalidType: await one({ msg: 1 }),
+    invalidType: await one({ msg: ["pong"] }),
   };
 }
