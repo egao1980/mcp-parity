@@ -1,5 +1,5 @@
 (defsystem "mcp-parity"
-  :version "0.1.3"
+  :version "0.1.4"
   :description "Interop canary: mcp-protocol vs FastMCP 3 / official Node MCP SDK"
   :author "egao1980"
   :license "MIT"
@@ -15,7 +15,7 @@
                "http-server-protocol"
                "http-server-backend-hunchentoot"
                "uiop"
-               "usocket"
+               (:version "parity-harness" "0.1.0")
                "rove")
   :properties (:cl-repo (:ci (:with ("dissect"))))
   :serial t
