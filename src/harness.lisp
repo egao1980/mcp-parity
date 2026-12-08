@@ -132,10 +132,7 @@
 (defun %run-foreign-client (kind cmd)
   (%ensure-jsonrpc-codec)
   (multiple-value-bind (out err)
-      (uiop:run-program cmd
-                        :output :string
-                        :error-output :string
-                        :ignore-error-status t)
+      (ph:run-peer cmd)
     (let ((parsed (loop for line in (uiop:split-string out :separator '(#\newline))
                         for rec = (parse-json-line line)
                         when rec collect rec)))
