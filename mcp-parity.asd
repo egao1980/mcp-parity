@@ -1,7 +1,7 @@
 (defsystem "mcp-parity"
   :version "0.1.4"
   :description "Interop canary: mcp-protocol vs FastMCP 3 / official Node MCP SDK"
-  :author "egao1980"
+  :author "Nikolai Matiushev"
   :license "MIT"
   :depends-on ((:version "mcp-protocol" "0.2.0")
                "mcp-backend-stdio"
