@@ -1,4 +1,8 @@
 ;;;; Minimal stdio MCP server for foreign clients. Load noise on stderr only.
+;;;; It loads what CL_SOURCE_REGISTRY names: see LISP-SERVER-ENVIRONMENT.
+
+(let ((*standard-output* *error-output*))
+  (require "asdf"))
 
 (setf *debugger-hook*
       (lambda (c h)
@@ -15,43 +19,12 @@
   #-sbcl
   (funcall fn))
 
-(defun %maybe-register-workspace ()
-  "Local sibling checkout: mcp-parity lives next to mcp-backend-stdio."
-  (let* ((here (uiop:pathname-directory-pathname *load-truename*))
-         (ws (uiop:pathname-parent-directory-pathname
-              (uiop:pathname-parent-directory-pathname here)))
-         (stdio (merge-pathnames "mcp-backend-stdio/mcp-backend-stdio.asd" ws)))
-    (when (probe-file stdio)
-      (asdf:initialize-source-registry
-       `(:source-registry (:tree ,ws) :inherit-configuration)))))
-
-(defun %maybe-register-ci-client ()
-  "setup-lisp without the ci-base image (macOS, Windows) stages the client
-under CL_REPOSITORY_DEST, which no global source registry points at."
-  (let ((dest (uiop:getenv "CL_REPOSITORY_DEST")))
-    (when (and dest (plusp (length dest))
-               (not (asdf:find-system "cl-repository-client" nil)))
-      (asdf:initialize-source-registry
-       `(:source-registry (:tree ,(uiop:ensure-directory-pathname dest))
-                          :inherit-configuration)))))
-
 (let ((*standard-output* *error-output*)
       (*trace-output* *error-output*))
   (call-with-ci-muffles
    (lambda ()
-     (%maybe-register-workspace)
-     ;; Prefer the workspace tree. cl-repo init-files preload natives (vllm)
-     ;; and can SIGKILL this stdio child before mcp-serve starts.
-     (unless (asdf:find-system "mcp-backend-stdio" nil)
-       (%maybe-register-ci-client)
-       (when (asdf:find-system "cl-repository-client" nil)
-         (asdf:load-system "cl-repository-client")
-         (uiop:symbol-call :cl-repository-client/asdf-integration
-                           :configure-asdf-source-registry)
-         (uiop:symbol-call :cl-repository-client/asdf-integration
-                           :load-system-init-files)))
-     (asdf:load-system "mcp-backend-stdio")
-     (asdf:load-system "rpc-protocol-json"))))
+     (dolist (system '("mcp-backend-stdio" "rpc-protocol-json"))
+       (asdf:load-system system)))))
 
 (mcp-backend-stdio:use-stdio-mcp-backend)
 

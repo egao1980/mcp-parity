@@ -28,14 +28,14 @@ Dual-era: modern `2026-07-28` (`server/discover`) and legacy `2025-11-25` (`init
 cd peers/node && npm install
 cd ../python && uv sync
 export MCP_PARITY_PEERS=1
-ros -e '(asdf:test-system "mcp-parity")' -q
+cl-repo test mcp-parity
 ```
 
 Lisp↔Lisp only (stdio in-process + HTTP):
 
 ```bash
 export MCP_PARITY_PEERS=0
-ros -e '(asdf:test-system "mcp-parity")' -q
+cl-repo test mcp-parity
 ```
 
 ## Matrix

@@ -39,9 +39,27 @@
     (:python (ph:python-command *harness* "server.py"))))
 
 (defun lisp-server-command ()
-  (list (or (ph:find-program *harness* "ros") "ros") "-Q"
-        "-l" (uiop:native-namestring
-              (asdf:system-relative-pathname "mcp-parity" "scripts/lisp-server.lisp"))))
+  "This Lisp, fresh, running scripts/lisp-server.lisp. Start it with
+LISP-SERVER-ENVIRONMENT, or it does not find its systems."
+  (append (or (process-protocol:fresh-image-command)
+              (error "no command is known that starts this Lisp again"))
+          (list "--load" (uiop:native-namestring
+                          (asdf:system-relative-pathname "mcp-parity" "scripts/lisp-server.lisp")))))
+
+(defun lisp-server-environment ()
+  "Environment entries that give a child Lisp the systems this image loaded, at the
+same versions, and no others."
+  (let ((directories (remove-duplicates
+                      (loop for name in (asdf:already-loaded-systems)
+                            for directory = (asdf:system-source-directory name)
+                            when directory collect (uiop:native-namestring directory))
+                      :test #'string=)))
+    (list (cons "CL_SOURCE_REGISTRY"
+                (with-standard-io-syntax
+                    (prin1-to-string `(:source-registry
+                                       ,@(loop for directory in directories
+                                               collect (list :directory directory))
+                                       :ignore-inherited-configuration)))))))
 
 (defun client-command (kind server-cmd)
   (ecase kind
