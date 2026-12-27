@@ -1,5 +1,5 @@
 (defsystem "mcp-parity"
-  :version "0.1.4"
+  :version "0.1.5"
   :description "Interop canary: mcp-protocol vs FastMCP 3 / official Node MCP SDK"
   :author "Nikolai Matiushev"
   :license "MIT"
@@ -9,6 +9,7 @@
                "rpc-protocol"
                "rpc-protocol-json"
                "rpc-backend-inprocess"
+               (:version "process-protocol" "0.16.0")
                "process-backend-uiop"
                "http-protocol"
                "http-backend-dexador"
